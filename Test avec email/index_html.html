@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test — Votre business travaille-t-il pour vous ? | Malherbe Consulting</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2c5aa0;
+      --primary-light: #3d6bb8;
+      --accent: #e85a2e;
+      --success: #22a854;
+      --bg: #f8f7f5;
+      --text: #2c2c2a;
+      --text-light: #6b6b68;
+      --border: #e0ddd6;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, #ffffff 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    header p {
+      font-size: 16px;
+      color: var(--text-light);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin: 30px 0;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Question Screen */
+    .screen {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .question-number {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .question-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 30px;
+      color: var(--text);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      padding: 16px 18px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      font-size: 15px;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      background: #f0f5fb;
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: #e8f0fd;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Email Capture Screen */
+    .email-screen {
+      text-align: center;
+    }
+
+    .email-screen h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .email-screen .subtitle {
+      font-size: 16px;
+      color: var(--text-light);
+      margin-bottom: 30px;
+    }
+
+    .lead-magnet-badge {
+      display: inline-block;
+      background: #fff3e0;
+      border: 1px solid #ffe0b2;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #e85a2e;
+      font-weight: 600;
+    }
+
+    .email-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .email-form input {
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .email-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #f0f5fb;
+    }
+
+    .email-form input::placeholder {
+      color: #9c9a92;
+    }
+
+    .consent {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 20px;
+    }
+
+    .consent a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    /* Results Screen */
+    .results-screen {
+      text-align: center;
+    }
+
+    .score-container {
+      margin: 30px 0;
+    }
+
+    .score-big {
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .score-max {
+      font-size: 18px;
+      color: var(--text-light);
+      margin-bottom: 30px;
+    }
+
+    .score-gauge {
+      width: 100%;
+      height: 24px;
+      background: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22a854 0%, #fcde5a 50%, #e85a2e 100%);
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .interpretation {
+      background: #f0f5fb;
+      border-left: 4px solid var(--primary);
+      padding: 20px;
+      border-radius: 6px;
+      margin: 30px 0;
+      text-align: left;
+    }
+
+    .interpretation h3 {
+      color: var(--primary);
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .interpretation p {
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(44, 90, 160, 0.2);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: #f0f5fb;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      justify-content: space-between;
+    }
+
+    .nav-buttons button {
+      flex: 1;
+    }
+
+    .nav-buttons button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Loading & Messages */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .confirmation-message {
+      padding: 16px;
+      background: #f1f8f5;
+      border: 1px solid #b8e6dd;
+      border-radius: 8px;
+      color: #0b6e4e;
+      margin-bottom: 20px;
+      font-weight: 600;
+      animation: slideDown 0.4s ease;
+    }
+
+    .error-message {
+      padding: 16px;
+      background: #fde8e8;
+      border: 1px solid #f4b1b1;
+      border-radius: 8px;
+      color: #8b2e2e;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border);
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 16px;
+      }
+
+      header h1 {
+        font-size: 24px;
+      }
+
+      .question-title {
+        font-size: 19px;
+      }
+
+      .score-big {
+        font-size: 56px;
+      }
+
+      .nav-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Votre business travaille-t-il pour vous ?</h1>
+      <p>10 questions pour savoir où vous en êtes vraiment</p>
+    </header>
+
+    <div class="progress-bar">
+      <div class="progress"></div>
+    </div>
+
+    <!-- Question Screens -->
+    <div id="questionnaire">
+      <!-- Questions will be inserted here by JS -->
+    </div>
+
+    <!-- Email Capture Screen -->
+    <div id="emailScreen" class="screen email-screen">
+      <div id="emailMessage"></div>
+      <h2>Accédez à votre résultat détaillé</h2>
+      <p class="subtitle">Nous vous enverrons votre ebook gratuit et vos résultats</p>
+      
+      <div class="lead-magnet-badge">📚 Ebook gratuit : 5 blocages des entrepreneurs</div>
+
+      <div class="email-form">
+        <input type="text" id="firstName" placeholder="Prénom (optionnel)" />
+        <input type="email" id="emailInput" placeholder="Votre adresse email" required />
+      </div>
+
+      <p class="consent">
+        En validant, vous recevrez notre ebook gratuit et nos conseils (désinscription possible à tout moment).
+      </p>
+
+      <div id="emailError" class="error-message" style="display: none;"></div>
+
+      <button id="submitEmail" class="btn-primary">
+        <span>Accéder à mon résultat</span>
+      </button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="screen results-screen">
+      <div id="resultsMessage"></div>
+
+      <div class="score-container">
+        <div class="score-big" id="scoreValue">0</div>
+        <div class="score-max">sur 30</div>
+        <div class="score-gauge">
+          <div class="score-fill" id="scoreFill"></div>
+        </div>
+      </div>
+
+      <div class="interpretation" id="interpretation"></div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="openCalendly()">
+          Réserver ma séance découverte gratuite
+        </button>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-secondary" onclick="retakeTest()">
+          Refaire le test
+        </button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p><strong>MALHERBE CONSULTING</strong> · Coach certifié RNCP7 · Agde (34)<br>
+      <a href="mailto:contact@malherbe-consulting.fr">contact@malherbe-consulting.fr</a> · 06 45 96 48 86</p>
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Combien d'heures travaillez-vous en moyenne par semaine ?",
+        options: [
+          { text: "Moins de 40h — j'ai du temps pour moi", points: 3 },
+          { text: "Entre 40 et 50h — c'est chargé mais gérable", points: 2 },
+          { text: "Entre 50 et 60h — je cours en permanence", points: 1 },
+          { text: "Plus de 60h — je ne compte plus", points: 0 }
+        ]
+      },
+      {
+        q: "Si vous partez en vacances 2 semaines, que se passe-t-il dans votre entreprise ?",
+        options: [
+          { text: "Tout tourne normalement sans moi", points: 3 },
+          { text: "Ça tourne mais je reste joignable", points: 2 },
+          { text: "Je dois tout déléguer en urgence avant de partir", points: 1 },
+          { text: "Je ne peux pas partir — tout reposerait sur moi", points: 0 }
+        ]
+      },
+      {
+        q: "Savez-vous précisément quelles sont vos 3 priorités pour ce mois-ci ?",
+        options: [
+          { text: "Oui, c'est clair et je les suis", points: 3 },
+          { text: "À peu près, mais ça change souvent", points: 2 },
+          { text: "J'ai une longue liste mais pas vraiment de priorités", points: 1 },
+          { text: "Je réagis aux urgences du moment, c'est tout", points: 0 }
+        ]
+      },
+      {
+        q: "Comment décririez-vous votre équilibre vie pro / vie perso en ce moment ?",
+        options: [
+          { text: "Bon — je suis satisfait de mon équilibre", points: 3 },
+          { text: "Acceptable — avec quelques périodes difficiles", points: 2 },
+          { text: "Difficile — le pro prend trop de place", points: 1 },
+          { text: "Inexistant — ma vie c'est mon travail", points: 0 }
+        ]
+      },
+      {
+        q: "Prenez-vous des décisions importantes seul, sans recul extérieur ?",
+        options: [
+          { text: "Non, j'ai des personnes de confiance pour en discuter", points: 3 },
+          { text: "Parfois — mais j'aimerais avoir plus de recul", points: 2 },
+          { text: "Souvent — je n'ai pas vraiment d'interlocuteur", points: 1 },
+          { text: "Toujours — et ça me pèse", points: 0 }
+        ]
+      },
+      {
+        q: "Avez-vous une vision claire de là où vous voulez amener votre entreprise dans 3 ans ?",
+        options: [
+          { text: "Oui, très claire — et j'avance dans cette direction", points: 3 },
+          { text: "Oui, mais j'ai du mal à passer à l'action", points: 2 },
+          { text: "Vaguement — j'y pense mais le quotidien prend tout", points: 1 },
+          { text: "Non — je navigue à vue", points: 0 }
+        ]
+      },
+      {
+        q: "Comment gérez-vous les imprévus dans votre journée ?",
+        options: [
+          { text: "J'ai une organisation qui les absorbe facilement", points: 3 },
+          { text: "Je m'adapte, mais ça perturbe mes plannings", points: 2 },
+          { text: "Ils dominent ma journée — je ne contrôle plus rien", points: 1 },
+          { text: "Ma journée entière n'est qu'imprévus", points: 0 }
+        ]
+      },
+      {
+        q: "Votre chiffre d'affaires évolue-t-il comme vous le souhaitez ?",
+        options: [
+          { text: "Oui — je suis satisfait de la trajectoire", points: 3 },
+          { text: "Ça progresse, mais plus lentement que je voudrais", points: 2 },
+          { text: "Je travaille beaucoup mais les résultats ne suivent pas", points: 1 },
+          { text: "Je stagne ou je régresse — et je ne comprends pas pourquoi", points: 0 }
+        ]
+      },
+      {
+        q: "Quand avez-vous pris du temps pour réfléchir à votre stratégie (pas à l'opérationnel) pour la dernière fois ?",
+        options: [
+          { text: "Ce mois-ci — c'est une habitude", points: 3 },
+          { text: "Il y a quelques mois", points: 2 },
+          { text: "Je ne me souviens plus — c'est rare", points: 1 },
+          { text: "Jamais vraiment — je n'ai pas le temps", points: 0 }
+        ]
+      },
+      {
+        q: "Si vous pouviez changer une seule chose dans votre quotidien de dirigeant, ce serait :",
+        options: [
+          { text: "Rien — je suis globalement satisfait", points: 3 },
+          { text: "Avoir plus de temps pour les choses importantes", points: 2 },
+          { text: "Arrêter de tout gérer seul", points: 1 },
+          { text: "Retrouver le plaisir et la liberté qui m'ont fait créer cette entreprise", points: 0 }
+        ]
+      }
+    ];
+
+    const interpretations = {
+      excellent: {
+        title: "Votre business VOUS libère ✓",
+        text: "Vous avez trouvé un équilibre enviable. Vous maîtrisez votre temps, vous avez une vision claire, et vous avez du recul. C'est rare et c'est bon ! Maintenant, consolidons cet équilibre pour le tenir dans la durée."
+      },
+      good: {
+        title: "Vous êtes sur la bonne voie, mais...",
+        text: "Vous faites mieux que beaucoup, mais vous sentez qu'il y a un palier à passer. Plus de clarté, moins de quotidien qui vous happe, une organisation plus stable. Pas de panique — c'est exactement ce que nous travaillons en coaching."
+      },
+      medium: {
+        title: "Vous SUBISSEZ votre business",
+        text: "Vous travaillez dur mais vous n'êtes jamais vraiment libre. Le quotidien vous dévore, vous manquez de recul, et vous ne savez pas vraiment où vous allez. C'est frustrant, mais c'est aussi un appel au changement. Les 3 prochains mois pourraient transformer ça complètement."
+      },
+      urgent: {
+        title: "Vous êtes au bord du burnout",
+        text: "Franchement ? Ça ne peut pas continuer comme ça. Vous êtes submergé, vous n'avez pas les bonnes structures, et vous manquez de soutien. Mais c'est aussi l'opportunité de refonder votre modèle. Une vraie restructuration change tout."
+      }
+    };
+
+    let currentQuestion = 0;
+    let scores = [];
+    let emailSubmitted = false;
+
+    function initTest() {
+      renderQuestions();
+      showQuestion(0);
+    }
+
+    function renderQuestions() {
+      const questionnaire = document.getElementById('questionnaire');
+      questions.forEach((q, idx) => {
+        const screen = document.createElement('div');
+        screen.className = 'screen';
+        screen.id = `question-${idx}`;
+        screen.innerHTML = `
+          <div class="question-number">Question ${idx + 1} / ${questions.length}</div>
+          <div class="question-title">${q.q}</div>
+          <div class="options">
+            ${q.options.map((opt, optIdx) => `
+              <div class="option" onclick="selectAnswer(${idx}, ${optIdx}, ${opt.points})">
+                ${opt.text}
+              </div>
+            `).join('')}
+          </div>
+          <div class="nav-buttons">
+            <button class="btn-secondary" onclick="prevQuestion()" ${idx === 0 ? 'disabled' : ''}>← Précédent</button>
+            <button class="btn-primary" id="nextBtn-${idx}" onclick="nextQuestion()" disabled>Suivant →</button>
+          </div>
+        `;
+        questionnaire.appendChild(screen);
+      });
+    }
+
+    function selectAnswer(qIdx, optIdx, points) {
+      const screen = document.getElementById(`question-${qIdx}`);
+      const options = screen.querySelectorAll('.option');
+      options.forEach((opt, idx) => {
+        opt.classList.toggle('selected', idx === optIdx);
+      });
+      scores[qIdx] = points;
+      document.getElementById(`nextBtn-${qIdx}`).disabled = false;
+    }
+
+    function showQuestion(idx) {
+      document.querySelectorAll('#questionnaire .screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`question-${idx}`).classList.add('active');
+      updateProgress(idx);
+    }
+
+    function updateProgress(idx) {
+      const progress = ((idx + 1) / questions.length) * 100;
+      document.querySelector('.progress').style.width = progress + '%';
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      } else {
+        showEmailScreen();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    }
+
+    function showEmailScreen() {
+      document.getElementById('questionnaire').style.display = 'none';
+      document.querySelector('.progress-bar').style.display = 'none';
+      document.getElementById('emailScreen').classList.add('active');
+      document.getElementById('emailInput').focus();
+    }
+
+    function submitEmail() {
+      const email = document.getElementById('emailInput').value.trim();
+      const firstName = document.getElementById('firstName').value.trim();
+      const submitBtn = document.getElementById('submitEmail');
+
+      if (!email) {
+        showError("Veuillez entrer votre adresse email");
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        showError("Adresse email invalide");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="loading"></span> Enregistrement...';
+
+      // Send to Brevo via webhook
+      sendToBrevo(email, firstName)
+        .then(() => {
+          emailSubmitted = true;
+          showResults();
+        })
+        .catch(err => {
+          console.error('Error:', err);
+          // Even if email fails, show results (don't block the user)
+          showResults();
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>Accéder à mon résultat</span>';
+        });
+    }
+
+    function sendToBrevo(email, firstName) {
+      const totalScore = scores.reduce((a, b) => a + (b || 0), 0);
+      
+      // You'll replace this with your actual Brevo webhook
+      // For now, this is a placeholder that logs to console
+      console.log('Sending to Brevo:', { email, firstName, score: totalScore });
+
+      // Replace with your actual endpoint
+      const webhookUrl = 'https://hook.eu1.make.com/damg61bxl4ol7pcoi5xqcjhq58146b4b'; // Replace this
+
+      return fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          firstName: firstName || 'Prospect',
+          score: totalScore,
+          timestamp: new Date().toISOString()
+        })
+      });
+    }
+
+    function showResults() {
+      document.getElementById('emailScreen').classList.remove('active');
+      document.getElementById('resultsScreen').classList.add('active');
+
+      const totalScore = scores.reduce((a, b) => a + (b || 0), 0);
+      
+      // Show confirmation message
+      const msg = document.getElementById('resultsMessage');
+      msg.innerHTML = '<div class="confirmation-message">✓ Vos résultats sont prêts. Ebook envoyé à votre email !</div>';
+
+      // Wait 3s then show score
+      setTimeout(() => {
+        animateScore(totalScore);
+        showInterpretation(totalScore);
+      }, 3000);
+    }
+
+    function animateScore(score) {
+      const scoreEl = document.getElementById('scoreValue');
+      const fillEl = document.getElementById('scoreFill');
+      
+      let current = 0;
+      const increment = score / 60;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= score) {
+          current = score;
+          clearInterval(timer);
+        }
+        scoreEl.textContent = Math.floor(current);
+        fillEl.style.width = (current / 30) * 100 + '%';
+      }, 16);
+    }
+
+    function showInterpretation(score) {
+      let key;
+      if (score >= 24) key = 'excellent';
+      else if (score >= 18) key = 'good';
+      else if (score >= 12) key = 'medium';
+      else key = 'urgent';
+
+      const interp = interpretations[key];
+      document.getElementById('interpretation').innerHTML = `
+        <h3>${interp.title}</h3>
+        <p>${interp.text}</p>
+      `;
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function showError(msg) {
+      const errorEl = document.getElementById('emailError');
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+      setTimeout(() => {
+        errorEl.style.display = 'none';
+      }, 5000);
+    }
+
+    function openCalendly() {
+      window.open('https://calendly.com/contact-malherbe-consulting/30min', '_blank');
+    }
+
+    function retakeTest() {
+      currentQuestion = 0;
+      scores = [];
+      emailSubmitted = false;
+      document.getElementById('questionnaire').style.display = 'block';
+      document.querySelector('.progress-bar').style.display = 'block';
+      document.getElementById('emailScreen').classList.remove('active');
+      document.getElementById('resultsScreen').classList.remove('active');
+      showQuestion(0);
+    }
+
+    // Event listeners
+    document.getElementById('submitEmail')?.addEventListener('click', submitEmail);
+    document.getElementById('emailInput')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitEmail();
+    });
+
+    // Init
+    initTest();
+  </script>
+</body>
+</html>
